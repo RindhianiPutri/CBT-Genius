@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Konsultasi Belajar AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: #f0f2f5; 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column; 
+            height: 100vh; 
+            font-size: 18px; /* Ukuran font nyaman */
+        }
+
+        /* HEADER */
+        .header {
+            background: #630000;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .brand { font-size: 1.5em; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+        .btn-kembali { 
+            color: white; text-decoration: none; font-weight: bold; border: 1px solid rgba(255,255,255,0.3);
+            padding: 10px 20px; border-radius: 50px; transition: 0.3s;
+        }
+        .btn-kembali:hover { background: rgba(255,255,255,0.1); }
+
+        /* AREA CHAT */
+        .chat-container {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* BUBBLE CHAT */
+        .bubble {
+            padding: 20px 30px;
+            border-radius: 20px;
+            max-width: 80%;
+            line-height: 1.6;
+            font-size: 1em;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .user {
+            align-self: flex-end;
+            background: #e67e22; /* Warna Oren */
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        .bot {
+            align-self: flex-start;
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        /* FORMAT JAWABAN AI */
+        .bot strong { color: #630000; }
+        .bot ul { padding-left: 20px; }
+        .bot code { background: #eee; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+
+        /* AREA KETIK */
+        .input-area {
+            background: white;
+            padding: 30px;
+            display: flex;
+            justify-content: center;
+            border-top: 1px solid #ddd;
+        }
+        .input-wrapper {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            gap: 15px;
+        }
+        input {
+            flex: 1;
+            padding: 20px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 50px;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus { border-color: #630000; }
+        
+        button {
+            background: #630000;
+            color: white;
+            border: none;
+            padding: 0 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        button:hover { background: #800000; transform: scale(1.05); }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+
+        /* LOADING DOTS */
+        .typing { font-style: italic; color: #888; font-size: 0.9em; margin-left: 10px; display: none;}
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="brand">🤖 Teman Belajar AI</div>
+        <a href="/dashboard" class="btn-kembali">Kembali ke Dashboard</a>
+    </div>
+
+    <div class="chat-container" id="chat-box">
+        <div class="bubble bot">
+            Halo! Saya adalah AI cerdas yang siap membantumu belajar. <br>
+            Tanyakan apa saja tentang <b>Sains, Matematika, Sejarah, atau Coding</b>!
+        </div>
+    </div>
+    
+    <div class="typing" id="loading-text">Sedang berpikir...</div>
+
+    <div class="input-area">
+        <div class="input-wrapper">
+            <input type="text" id="input-pesan" placeholder="Contoh: Jelaskan Hukum Newton 1..." onkeypress="cekEnter(event)">
+            <button onclick="kirimPesan()" id="btn-kirim">Kirim ➤</button>
+        </div>
+    </div>
+
+    <script>
+        async function kirimPesan() {
+            const input = document.getElementById('input-pesan');
+            const chatBox = document.getElementById('chat-box');
+            const btn = document.getElementById('btn-kirim');
+            const loading = document.getElementById('loading-text');
+            
+            const pertanyaan = input.value.trim();
+            if(!pertanyaan) return;
+
+            // 1. Tampilkan Pesan User
+            tambahBubble(pertanyaan, 'user');
+            input.value = '';
+            input.disabled = true;
+            btn.disabled = true;
+            loading.style.display = 'block';
+
+            try {
+                // 2. Kirim ke Server API
+                const req = await fetch('/api/tanya-ai', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pertanyaan: pertanyaan })
+                });
+                
+                const res = await req.json();
+
+                if(res.sukses) {
+                    // 3. Tampilkan Jawaban AI (Render Markdown)
+                    const jawabanFormatted = marked.parse(res.jawaban);
+                    tambahBubble(jawabanFormatted, 'bot', true);
+                } else {
+                    tambahBubble("Maaf, terjadi kesalahan koneksi.", 'bot');
+                }
+
+            } catch(e) {
+                tambahBubble("Error: Gagal menghubungi server.", 'bot');
+            } finally {
+                input.disabled = false;
+                btn.disabled = false;
+                input.focus();
+                loading.style.display = 'none';
+            }
+        }
+
+        function tambahBubble(text, type, isHtml = false) {
+            const chatBox = document.getElementById('chat-box');
+            const div = document.createElement('div');
+            div.className = `bubble ${type}`;
+            
+            if(isHtml) {
+                div.innerHTML = text; // Untuk AI yang pakai Markdown
+            } else {
+                div.innerText = text; // Untuk User (Text biasa)
+            }
+            
+            chatBox.appendChild(div);
+            // Auto Scroll ke bawah
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function cekEnter(e) {
+            if(e.key === 'Enter') kirimPesan();
+        }
+    </script>
+</body>
+</html>

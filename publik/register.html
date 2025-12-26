@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun Baru</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --maroon: #630000; --oren: #e67e22; }
+        
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: linear-gradient(135deg, var(--maroon), #2c0000); 
+            min-height: 100vh; 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 40px 0; /* Tambah padding atas bawah agar tidak mepet */
+        }
+
+        .kartu-daftar { 
+            background: white; 
+            padding: 50px 60px; /* Padding besar */
+            border-radius: 25px; 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5); 
+            width: 100%; 
+            max-width: 600px; /* Lebar pas untuk laptop */
+            text-align: center; 
+            border-top: 10px solid var(--oren);
+        }
+
+        h1 { 
+            color: var(--maroon); 
+            margin-bottom: 10px; 
+            font-size: 2.2em; 
+        }
+        
+        p { 
+            color: #666; 
+            margin-bottom: 30px; 
+            font-size: 1.1em; 
+        }
+        
+        .input-group { 
+            text-align: left; 
+            margin-bottom: 20px; 
+        }
+        
+        label { 
+            display: block; 
+            font-weight: bold; 
+            color: #444; 
+            margin-bottom: 8px; 
+            font-size: 1em;
+        }
+        
+        input { 
+            width: 93%; 
+            padding: 15px; 
+            border: 2px solid #ddd; 
+            border-radius: 12px; 
+            font-size: 1em; 
+            outline: none; 
+            transition: 0.3s;
+            background-color: #f9f9f9;
+        }
+        
+        input:focus { 
+            border-color: var(--oren); 
+            background-color: white;
+            box-shadow: 0 0 10px rgba(230, 126, 34, 0.2);
+        }
+
+        .btn-daftar { 
+            background: var(--maroon); 
+            color: white; 
+            border: none; 
+            padding: 18px; 
+            width: 100%; 
+            border-radius: 50px; 
+            font-size: 1.2em; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: 0.2s; 
+            margin-top: 20px;
+            box-shadow: 0 10px 20px rgba(99, 0, 0, 0.3);
+        }
+        
+        .btn-daftar:hover { 
+            transform: scale(1.02); 
+            background: #800000; 
+        }
+        
+        .alert { 
+            padding: 15px; 
+            border-radius: 10px; 
+            margin-bottom: 20px; 
+            display: none; 
+            color: white; 
+            font-size: 1em;
+        }
+
+        .link-login { 
+            margin-top: 30px; 
+            display: block; 
+            color: #666; 
+            text-decoration: none; 
+            font-size: 1em; 
+        }
+        .link-login a { 
+            color: var(--oren); 
+            font-weight: bold; 
+            text-decoration: none; 
+        }
+        .link-login a:hover { 
+            text-decoration: underline; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="kartu-daftar">
+        <h1>Buat Akun Baru</h1>
+        <p>Lengkapi data diri Anda untuk memulai ujian</p>
+
+        <div id="kotak-pesan" class="alert"></div>
+        
+        <form onsubmit="prosesDaftar(event)">
+            <div class="input-group">
+                <label>Nama Lengkap</label>
+                <input type="text" id="nama" placeholder="Contoh: Budi Santoso" required>
+            </div>
+
+            <div class="input-group">
+                <label>Asal Sekolah</label>
+                <input type="text" id="sekolah" placeholder="Contoh: SMAN 1 Medan" required>
+            </div>
+
+            <div class="input-group">
+                <label>Username (Tanpa Spasi)</label>
+                <input type="text" id="username" placeholder="Buat username unik..." required>
+            </div>
+            
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Rahasiakan password Anda..." required>
+            </div>
+
+            <button type="submit" class="btn-daftar" id="btn-daftar">DAFTAR SEKARANG ➤</button>
+        </form>
+        
+        <div class="link-login">
+            Sudah punya akun? <a href="/">Login disini</a>
+        </div>
+    </div>
+
+    <script>
+        async function prosesDaftar(e) {
+            e.preventDefault(); 
+            
+            const btn = document.getElementById('btn-daftar');
+            const pesanBox = document.getElementById('kotak-pesan');
+            
+            const dataForm = {
+                nama_lengkap: document.getElementById('nama').value,
+                sekolah: document.getElementById('sekolah').value,
+                username: document.getElementById('username').value.toLowerCase().replace(/\s/g, ''),
+                password: document.getElementById('password').value
+            };
+
+            // Loading state
+            btn.innerText = "Mendaftarkan...";
+            btn.disabled = true;
+            btn.style.opacity = "0.7";
+            pesanBox.style.display = 'none';
+
+            try {
+                const req = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dataForm)
+                });
+
+                const hasil = await req.json();
+
+                if (hasil.sukses) {
+                    pesanBox.innerText = "✅ Berhasil! Mengarahkan ke login...";
+                    pesanBox.style.background = "#27ae60"; // Hijau
+                    pesanBox.style.display = 'block';
+                    
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    throw new Error(hasil.pesan);
+                }
+
+            } catch (err) {
+                pesanBox.innerText = "❌ " + (err.message || "Server Error");
+                pesanBox.style.background = "#c0392b"; // Merah
+                pesanBox.style.display = 'block';
+                
+                // Reset tombol
+                btn.innerText = "DAFTAR SEKARANG ➤";
+                btn.disabled = false;
+                btn.style.opacity = "1";
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Dashboard Peserta</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* RESET & FONT */
+        body { font-family: 'Poppins', sans-serif; background: #f0f2f5; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        
+        /* CONTAINER BESAR (LAPTOP) */
+        .container { 
+            width: 90%; max-width: 1200px; /* Lebar maksimal besar */
+            background: white; border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            display: flex; overflow: hidden; min-height: 600px;
+        }
+
+        /* SIDEBAR KIRI (35%) */
+        .sidebar { 
+            background: #630000; width: 35%; color: white; padding: 50px; 
+            display: flex; flex-direction: column; justify-content: center; 
+        }
+        .sidebar h2 { font-size: 2em; margin-bottom: 10px; border-bottom: 2px solid #e67e22; padding-bottom: 10px; display: inline-block; }
+        .sidebar p { font-size: 1.1em; line-height: 1.8; opacity: 0.9; }
+
+        /* KONTEN KANAN (65%) */
+        .content { width: 65%; padding: 60px; display: flex; flex-direction: column; justify-content: center; }
+
+        /* HEADER BARIS (Badge Kiri, Tombol Konsul Kanan) */
+        .header-top {
+            display: flex;
+            justify-content: space-between; /* Pisahkan kiri dan kanan */
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        h1 { color: #630000; font-size: 3em; margin: 0; }
+        .sapaan { font-size: 1.3em; color: #555; margin-bottom: 30px; }
+        .badge { background: #e67e22; color: white; padding: 5px 15px; border-radius: 5px; font-weight: bold; font-size: 0.9em; }
+
+        /* TOMBOL KECIL ELEGAN (KONSULTASI) */
+        .btn-konsul {
+            text-decoration: none;
+            color: #630000; /* Warna Teks Maroon */
+            border: 2px solid #630000; /* Garis Tepi Maroon */
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 8px; /* Jarak ikon dan teks */
+            transition: all 0.3s ease;
+        }
+        .btn-konsul:hover {
+            background: #630000;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(99,0,0,0.2);
+        }
+
+        /* BOX FITUR (DIAM, TIDAK GERAK) */
+        .fitur-box { display: flex; gap: 30px; margin: 40px 0; }
+        .fitur { 
+            background: #fff8f0; padding: 20px; border-radius: 10px; 
+            border: 1px solid #eee; text-align: center; width: 120px;
+        }
+        .icon { font-size: 2.5em; display: block; margin-bottom: 10px; }
+
+        /* TOMBOL UTAMA (DIAM, GANTI WARNA SAJA) */
+        .btn-mulai { 
+            background: #e67e22; color: white; padding: 20px; font-size: 1.4em; 
+            border: none; border-radius: 50px; cursor: pointer; font-weight: bold; 
+            text-decoration: none; text-align: center; display: block; width: 100%; box-sizing: border-box;
+        }
+        .btn-mulai:hover { background: #d35400; /* Cuma ganti warna */ }
+
+        .logout { margin-top: 20px; color: #888; text-decoration: none; text-align: center; display: block; }
+        .logout:hover { color: red; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>Olimpiade Sains</h2>
+            <p>Selamat datang di sistem CBT. <br>Kerjakan soal dengan teliti dan jujur.<br><br>✅ Koneksi Stabil<br>✅ Soal Acak<br>✅ Hasil Realtime</p>
+        </div>
+
+        <div class="content">
+            <div class="header-top">
+                <span class="badge">PESERTA UJIAN</span>
+                
+                <a href="/konsultasi" class="btn-konsul">
+                    <span>💬</span> Tanya Tutor AI
+                </a>
+            </div>
+
+            <h1 id="nama-tampil">Halo, Peserta</h1> 
+            <p class="sapaan" id="sekolah-tampil">Memuat data...</p>
+            <hr style="border:0; border-top:1px solid #eee;">
+            
+            <div class="fitur-box">
+                <div class="fitur"><span class="icon">📝</span><b>4 Soal</b></div>
+                <div class="fitur"><span class="icon">⏱</span><b>10 Menit</b></div>
+                <div class="fitur"><span class="icon">🤖</span><b>AI Bot</b></div>
+            </div>
+
+            <a href="/mulai-ujian" class="btn-mulai">MULAI UJIAN SEKARANG</a>
+            <a href="/" class="logout" onclick="localStorage.clear()">Keluar Akun</a>
+        </div>
+    </div>
+
+    <script>
+        const nama = localStorage.getItem('namaSiswa');
+        const sekolah = localStorage.getItem('sekolahSiswa');
+        if (!nama) {
+            alert("Sesi habis, silakan login kembali.");
+            window.location.href = "/";
+        } else {
+            document.getElementById('nama-tampil').innerText = "Halo, " + nama;
+            document.getElementById('sekolah-tampil').innerText = sekolah;
+        }
+    </script>
+</body>
+</html>

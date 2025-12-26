@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #630000; height: 100vh; margin: 0; display: flex; justify-content: center; align-items: center; }
+        
+        .kartu { 
+            background: white; padding: 60px; border-radius: 15px; 
+            width: 100%; max-width: 500px; /* Pas di laptop */
+            text-align: center; border-top: 8px solid #e67e22; 
+        }
+        
+        h1 { color: #630000; font-size: 2.5em; margin: 0 0 10px 0; }
+        input { 
+            width: 100%; padding: 15px; margin: 10px 0; border: 2px solid #ddd; 
+            border-radius: 8px; font-size: 1.1em; box-sizing: border-box; 
+        }
+        input:focus { border-color: #e67e22; outline: none; }
+        
+        .btn { 
+            background: #e67e22; color: white; border: none; padding: 15px; 
+            width: 100%; border-radius: 50px; font-size: 1.2em; font-weight: bold; 
+            cursor: pointer; margin-top: 20px; 
+        }
+        .btn:hover { background: #d35400; /* Tidak gerak, cuma ganti warna */ }
+        
+        .alert { background: #c0392b; color: white; padding: 10px; display: none; border-radius: 5px; margin-bottom: 20px; }
+        a { color: #e67e22; font-weight: bold; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="kartu">
+        <h1>Login CBT</h1>
+        <p>Silakan masuk untuk memulai ujian</p>
+        <div id="error-msg" class="alert"></div>
+        
+        <form onsubmit="login(event)">
+            <input type="text" id="username" placeholder="Username" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <button type="submit" class="btn" id="btn-login">MASUK</button>
+        </form>
+        <p style="margin-top:20px">Belum punya akun? <a href="/daftar">Daftar Disini</a></p>
+    </div>
+
+    <script>
+        async function login(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-login');
+            const msg = document.getElementById('error-msg');
+            btn.innerText = "Memproses..."; btn.disabled = true; msg.style.display = 'none';
+
+            try {
+                const req = await fetch('/api/login', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('username').value,
+                        password: document.getElementById('password').value
+                    })
+                });
+                const res = await req.json();
+                if (res.sukses) {
+                    localStorage.setItem('namaSiswa', res.data.nama);
+                    localStorage.setItem('sekolahSiswa', res.data.sekolah);
+                    window.location.href = '/dashboard';
+                } else {
+                    throw new Error(res.pesan);
+                }
+            } catch (err) {
+                msg.innerText = err.message || "Gagal terhubung server";
+                msg.style.display = 'block';
+                btn.innerText = "MASUK"; btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

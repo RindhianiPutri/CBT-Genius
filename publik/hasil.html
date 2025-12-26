@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Hasil Ujian</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* RESET & BASE STYLE */
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: #f0f2f5; 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            font-size: 20px; /* Zoom Mode */
+        }
+
+        /* KARTU HASIL */
+        .card-hasil { 
+            background: white; 
+            padding: 60px 50px; 
+            border-radius: 25px; 
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15); 
+            text-align: center; 
+            width: 90%; 
+            max-width: 700px; 
+            border-top: 10px solid #630000; 
+        }
+
+        h1 { color: #630000; margin: 0 0 10px 0; font-size: 2.2em; }
+        p { color: #666; font-size: 1.1em; margin-bottom: 40px; }
+
+        /* LINGKARAN NILAI */
+        .nilai-box {
+            width: 220px; 
+            height: 220px; 
+            background: #630000; 
+            color: white; 
+            border-radius: 50%; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            margin: 0 auto 40px auto; 
+            font-size: 4.5em; 
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(99, 0, 0, 0.4);
+            border: 8px solid #e67e22; 
+        }
+
+        /* FORM EMAIL */
+        .form-email { margin-top: 30px; }
+        
+        input { 
+            padding: 20px; 
+            width: 80%; 
+            border: 2px solid #ddd; 
+            border-radius: 50px; 
+            text-align: center; 
+            font-size: 1em; 
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus { border-color: #e67e22; width: 90%; }
+
+        /* TOMBOL */
+        .btn-kirim { 
+            background: #e67e22; 
+            color: white; 
+            border: none; 
+            padding: 20px 40px; 
+            font-size: 1.2em; 
+            border-radius: 50px; 
+            cursor: pointer; 
+            margin-top: 20px; 
+            font-weight: bold; 
+            box-shadow: 0 5px 15px rgba(230, 126, 34, 0.4);
+            transition: 0.2s;
+            display: inline-block;
+        }
+        .btn-kirim:hover { transform: scale(1.05); background: #d35400; }
+
+        /* PESAN SUKSES/LOADING */
+        .pesan-status { 
+            margin-top: 20px; 
+            font-weight: bold; 
+            display: none; 
+        }
+        .sukses { color: #27ae60; }
+        .gagal { color: #c0392b; }
+        .loading { color: #e67e22; }
+
+        .btn-kembali {
+            display: block;
+            margin-top: 40px;
+            color: #999;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .btn-kembali:hover { color: #630000; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="card-hasil">
+        <h1>Nilai Akhir Anda</h1>
+        
+        <div class="nilai-box" id="skor-akhir">0</div>
+
+        <p>Masukkan email untuk menyimpan sertifikat/nilai:</p>
+
+        <div class="form-email">
+            <input type="email" id="email" placeholder="contoh@gmail.com">
+            <br>
+            <button onclick="kirimEmail()" class="btn-kirim" id="btn-aksi">KIRIM KE EMAIL</button>
+            
+            <div id="status-text" class="pesan-status"></div>
+        </div>
+
+        <a href="/dashboard" class="btn-kembali">↺ Kembali ke Beranda</a>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const nilai = params.get('nilaiAkhir') || 0;
+        document.getElementById('skor-akhir').innerText = nilai;
+
+        async function kirimEmail() {
+            const email = document.getElementById('email').value;
+            const btn = document.getElementById('btn-aksi');
+            const status = document.getElementById('status-text');
+
+            if(!email) {
+                alert("Harap isi email terlebih dahulu!");
+                return;
+            }
+
+            // TAMPILAN LOADING
+            btn.style.display = 'none'; // Sembunyikan tombol
+            status.className = 'pesan-status loading';
+            status.innerText = "⏳ Sedang mengirim email...";
+            status.style.display = 'block';
+
+            try {
+                const req = await fetch('/api/kirim-email', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ emailTujuan: email, nilai: nilai })
+                });
+                
+                const res = await req.json();
+                
+                if(res.sukses) {
+                    // TAMPILAN SUKSES (Tanpa Link Bukti)
+                    status.className = 'pesan-status sukses';
+                    status.innerHTML = "✅ Berhasil! Silakan cek Inbox/Spam email Anda.";
+                } else {
+                    throw new Error("Gagal kirim");
+                }
+            } catch(e) {
+                // TAMPILAN GAGAL
+                status.className = 'pesan-status gagal';
+                status.innerText = "❌ Gagal mengirim. Pastikan email benar.";
+                btn.style.display = 'inline-block'; // Munculkan tombol lagi biar bisa coba ulang
+            }
+        }
+    </script>
+</body>
+</html>
