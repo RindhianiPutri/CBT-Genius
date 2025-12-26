@@ -1,2 +1,16 @@
-node_modules/
+# File environment (API keys, secrets)
 .env
+
+# Log files
+*.log
+
+# Temporary files
+*.tmp
+*.swp
+
+# VS Code settings
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
